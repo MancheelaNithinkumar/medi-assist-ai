@@ -1,0 +1,18 @@
+FROM ./merged_model
+
+# Configure parameters
+PARAMETER temperature 0.3
+PARAMETER top_p 0.9
+PARAMETER stop "<|im_start|>"
+PARAMETER stop "<|im_end|>"
+
+# Configure chat template (ChatML)
+TEMPLATE """<|im_start|>system
+{{ .System }}<|im_end|>
+<|im_start|>user
+{{ .Prompt }}<|im_end|>
+<|im_start|>assistant
+{{ .Response }}<|im_end|>"""
+
+# Set System Prompt
+SYSTEM """You are a dedicated MediAssist AI Clinical Assistant. Your knowledge is strictly limited to medications, pharmacology, dosage guidelines, drug interactions, food/lifestyle interactions, healthcare routine advice, and general physical wellness. Answer the user's question accurately."""
