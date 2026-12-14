@@ -1,16 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import api from '../services/api';
 import DashboardLayout from '../components/common/DashboardLayout';
-import { 
-  Search, 
-  Plus, 
-  Trash2, 
-  Edit3, 
-  ExternalLink, 
-  Calendar, 
-  FileText,
+import {
+  Search,
+  Plus,
+  Trash2,
+  Edit3,
   AlertCircle,
-  Tag
+  ChevronRight
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -52,7 +49,6 @@ const Medicines: React.FC = () => {
   };
 
   useEffect(() => {
-    // Basic debounce for search input
     const delayDebounceFn = setTimeout(() => {
       fetchMedicines(search);
     }, 400);
@@ -64,12 +60,11 @@ const Medicines: React.FC = () => {
     if (!window.confirm('Are you sure you want to remove this medication from your schedule?')) {
       return;
     }
-    
+
     try {
       await api.delete(`/medicines/${id}`);
       setMedicines(medicines.filter(m => m.id !== id));
-      
-      // Update local storage taken statuses if any
+
       const savedStates = localStorage.getItem('mediassist_taken_states');
       if (savedStates) {
         const states = JSON.parse(savedStates);
@@ -90,146 +85,135 @@ const Medicines: React.FC = () => {
     if (med.morning) slots.push('Morning');
     if (med.afternoon) slots.push('Afternoon');
     if (med.night) slots.push('Night');
-    
     return slots.length > 0 ? slots.join(', ') : 'As needed';
   };
 
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* Upper Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-[#EAEAEA]">
           <div>
-            <h2 className="text-3xl font-extrabold tracking-tight text-slate-100">My Medications</h2>
-            <p className="text-slate-400 text-sm mt-1">Manage and track your active prescription schedules.</p>
+            <h1 className="text-xl font-semibold text-[#171717] tracking-tight">
+              My Medicines
+            </h1>
+            <p className="text-sm text-[#737373] mt-0.5">
+              Manage your active prescriptions and dosing schedules
+            </p>
           </div>
-          
           <Link
             to="/medicines/new"
-            className="glow-btn inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-400 text-slate-950 font-bold shadow-lg shadow-teal-500/20 hover:shadow-teal-500/30 transition-all cursor-pointer self-start sm:self-center"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-medium transition-colors self-start sm:self-auto"
           >
-            <Plus className="w-5 h-5" />
-            <span>Add Medication</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Medicine</span>
           </Link>
         </div>
 
-        {/* Filter / Search Bar */}
-        <div className="glass-panel rounded-2xl p-4 flex items-center gap-3">
-          <Search className="w-5 h-5 text-slate-500 flex-shrink-0" />
+        {/* Search Bar */}
+        <div className="relative max-w-sm">
+          <Search className="w-4 h-4 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
-            placeholder="Search by name, generic name, or notes..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-transparent border-none text-slate-200 placeholder-slate-500 focus:outline-none text-sm"
+            placeholder="Search medicines..."
+            aria-label="Search medicines"
+            className="w-full pl-9 pr-3 py-2 rounded-md bg-white border border-[#EAEAEA] text-sm text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E] transition-colors"
           />
         </div>
 
-        {/* Medication Grid */}
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
-            <div className="w-10 h-10 rounded-full border-4 border-t-teal-500 border-r-transparent border-b-transparent border-l-transparent animate-spin mb-3"></div>
-            <p className="text-slate-400 text-sm">Searching medications...</p>
-          </div>
-        ) : error ? (
-          <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-2">
-            <AlertCircle className="w-5 h-5" />
+        {error && (
+          <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
+        )}
+
+        {/* Table / List */}
+        {loading ? (
+          <div className="space-y-2 animate-pulse">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-14 bg-[#F8F9FB] border border-[#EAEAEA] rounded-md" />
+            ))}
+          </div>
         ) : medicines.length === 0 ? (
-          <div className="text-center py-20 border border-dashed border-slate-800 rounded-3xl p-6">
-            <p className="text-slate-500">No medications found matching your filter.</p>
-            {search && (
-              <button 
-                onClick={() => setSearch('')}
-                className="text-xs text-teal-400 font-semibold mt-1 hover:underline"
+          <div className="bg-[#F8F9FB] border border-[#EAEAEA] rounded-lg p-10 text-center">
+            <p className="text-sm font-medium text-[#171717]">No medications found</p>
+            <p className="text-xs text-[#737373] mt-1 mb-4">
+              {search ? 'Try adjusting your search query.' : 'Add your first medication to get started.'}
+            </p>
+            {!search && (
+              <Link
+                to="/medicines/new"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-medium transition-colors"
               >
-                Clear Search Filter
-              </button>
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Medicine</span>
+              </Link>
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {medicines.map((med) => (
-              <div 
-                key={med.id}
-                className="glass-panel glass-panel-hover rounded-3xl p-6 flex flex-col justify-between"
-              >
-                <div className="space-y-4">
-                  {/* Header Title */}
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h3 className="font-extrabold text-slate-100 text-lg leading-tight truncate max-w-[180px]">
-                        {med.name}
-                      </h3>
-                      {med.generic_name && (
-                        <p className="text-xs text-slate-500 italic mt-0.5 truncate max-w-[180px]">
-                          ({med.generic_name})
-                        </p>
-                      )}
-                    </div>
-                    <span className="text-[10px] px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 font-bold uppercase tracking-wider">
-                      {med.strength}
-                    </span>
-                  </div>
-
-                  {/* Schedule Details block */}
-                  <div className="space-y-2 border-t border-slate-800/80 pt-3 text-xs text-slate-400">
-                    <div className="flex items-center gap-2.5">
-                      <Calendar className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
-                      <span>{formatSchedule(med)}</span>
-                    </div>
-
-                    <div className="flex items-center gap-2.5">
-                      <Tag className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
-                      <span>
-                        {med.before_food ? 'Before Food' : med.after_food ? 'After Food' : 'With Water'} • {med.dosage}
-                      </span>
-                    </div>
-
-                    {med.notes && (
-                      <div className="flex items-start gap-2.5 mt-2 bg-slate-950/20 p-2.5 rounded-xl border border-slate-800/50">
-                        <FileText className="w-3.5 h-3.5 text-slate-500 flex-shrink-0 mt-0.5" />
-                        <p className="line-clamp-2 leading-relaxed text-slate-400">{med.notes}</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Operations Footer */}
-                <div className="flex items-center justify-between border-t border-slate-800/80 mt-5 pt-4">
-                  <span className="text-[10px] text-slate-500">
-                    Started: {new Date(med.start_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
-                  </span>
-
-                  <div className="flex items-center gap-2">
-                    <Link
-                      to={`/medicines/${med.id}`}
-                      className="p-2 rounded-lg bg-slate-800/50 text-slate-400 hover:text-teal-400 hover:bg-slate-800 transition-all"
-                      title="View Details"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                    </Link>
-                    
-                    <Link
-                      to={`/medicines/${med.id}/edit`}
-                      className="p-2 rounded-lg bg-slate-800/50 text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition-all"
-                      title="Edit"
-                    >
-                      <Edit3 className="w-4 h-4" />
-                    </Link>
-
-                    <button
-                      onClick={() => handleDelete(med.id)}
-                      className="p-2 rounded-lg bg-slate-800/50 text-slate-400 hover:text-red-400 hover:bg-slate-800 transition-all cursor-pointer"
-                      title="Delete"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div className="bg-white border border-[#EAEAEA] rounded-lg overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#EAEAEA] bg-[#F8F9FB] text-[11px] font-medium text-[#737373] uppercase tracking-wider">
+                    <th className="py-3 px-4">Medication</th>
+                    <th className="py-3 px-4">Dosage</th>
+                    <th className="py-3 px-4 hidden sm:table-cell">Schedule</th>
+                    <th className="py-3 px-4 hidden md:table-cell">Timing</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EAEAEA] text-sm">
+                  {medicines.map((med) => (
+                    <tr key={med.id} className="hover:bg-[#F8F9FB]/60 transition-colors">
+                      <td className="py-3 px-4">
+                        <Link
+                          to={`/medicines/${med.id}`}
+                          className="font-medium text-[#171717] hover:text-[#0F766E] transition-colors inline-flex items-center gap-1"
+                        >
+                          <span>{med.name}</span>
+                          <ChevronRight className="w-3.5 h-3.5 text-[#A3A3A3]" />
+                        </Link>
+                        {med.generic_name && (
+                          <p className="text-xs text-[#737373]">{med.generic_name}</p>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-xs text-[#525252]">
+                        <span className="font-medium text-[#171717]">{med.strength}</span> · {med.dosage}
+                      </td>
+                      <td className="py-3 px-4 text-xs text-[#525252] hidden sm:table-cell">
+                        {formatSchedule(med)}
+                      </td>
+                      <td className="py-3 px-4 text-xs text-[#737373] hidden md:table-cell">
+                        {med.before_food ? 'Before food' : med.after_food ? 'After food' : 'Anytime'}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className="inline-flex items-center gap-1">
+                          <Link
+                            to={`/medicines/${med.id}/edit`}
+                            className="p-1.5 rounded-md text-[#737373] hover:text-[#171717] hover:bg-[#F5F5F5] transition-colors"
+                            aria-label={`Edit ${med.name}`}
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(med.id)}
+                            className="p-1.5 rounded-md text-[#737373] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                            aria-label={`Delete ${med.name}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../services/api';
 import DashboardLayout from '../components/common/DashboardLayout';
-import { ArrowLeft, AlertCircle, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, AlertCircle } from 'lucide-react';
 
 const medicineFormSchema = z.object({
   name: z.string().min(1, 'Medicine Name is required').max(100),
@@ -20,22 +20,17 @@ const medicineFormSchema = z.object({
   start_date: z.string().min(1, 'Start date is required'),
   end_date: z.string().optional().or(z.literal('')),
   notes: z.string().optional().or(z.literal('')),
-}).refine((data) => {
-  if (data.before_food && data.after_food) {
-    return false;
-  }
-  return true;
-}, {
-  message: "Medicine cannot be scheduled both before food and after food",
-  path: ["after_food"],
+}).refine((data) => !(data.before_food && data.after_food), {
+  message: 'Medicine cannot be scheduled both before food and after food',
+  path: ['after_food'],
 }).refine((data) => {
   if (data.end_date && data.start_date && new Date(data.end_date) < new Date(data.start_date)) {
     return false;
   }
   return true;
 }, {
-  message: "End date must be on or after start_date",
-  path: ["end_date"],
+  message: 'End date must be on or after start date',
+  path: ['end_date'],
 });
 
 type MedicineFormData = z.infer<typeof medicineFormSchema>;
@@ -59,8 +54,6 @@ const EditMedicine: React.FC = () => {
       try {
         const response = await api.get(`/medicines/${id}`);
         const data = response.data;
-        
-        // Reset form values with fetched data
         reset({
           name: data.name,
           generic_name: data.generic_name || '',
@@ -88,23 +81,18 @@ const EditMedicine: React.FC = () => {
   const handleBeforeFoodChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked;
     setValue('before_food', checked);
-    if (checked) {
-      setValue('after_food', false);
-    }
+    if (checked) setValue('after_food', false);
   };
 
   const handleAfterFoodChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked;
     setValue('after_food', checked);
-    if (checked) {
-      setValue('before_food', false);
-    }
+    if (checked) setValue('before_food', false);
   };
 
   const onSubmit = async (data: MedicineFormData) => {
     setError(null);
     setSaving(true);
-    
     const payload = {
       ...data,
       generic_name: data.generic_name || null,
@@ -114,37 +102,29 @@ const EditMedicine: React.FC = () => {
 
     try {
       await api.put(`/medicines/${id}`, payload);
-      navigate('/medicines');
+      navigate(`/medicines/${id}`);
     } catch (err: any) {
       console.error(err);
       setError(
-        err.response?.data?.detail || 
-        'Could not update medication schedule. Please check input values.'
+        err.response?.data?.detail ||
+        'Could not update medication schedule. Please inspect values and try again.'
       );
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async () => {
-    if (!window.confirm('Are you sure you want to delete this medication?')) {
-      return;
-    }
-    try {
-      await api.delete(`/medicines/${id}`);
-      navigate('/medicines');
-    } catch (err: any) {
-      console.error(err);
-      setError('Could not delete medication.');
-    }
-  };
+  const inputCls = (hasError?: boolean) =>
+    `w-full px-3 py-2 rounded-md bg-white border text-sm text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E] transition-colors ${
+      hasError ? 'border-red-400' : 'border-[#EAEAEA]'
+    }`;
 
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="flex flex-col items-center justify-center min-h-[50vh]">
-          <div className="w-10 h-10 rounded-full border-4 border-t-teal-500 border-r-transparent border-b-transparent border-l-transparent animate-spin mb-3"></div>
-          <p className="text-slate-400 text-sm">Loading medication details...</p>
+        <div className="max-w-2xl space-y-4 animate-pulse">
+          <div className="h-7 w-40 bg-[#F5F5F5] rounded" />
+          <div className="h-80 bg-[#F8F9FB] border border-[#EAEAEA] rounded-lg" />
         </div>
       </DashboardLayout>
     );
@@ -152,251 +132,147 @@ const EditMedicine: React.FC = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6 max-w-3xl">
-        {/* Back and title */}
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <button 
-              onClick={() => navigate('/medicines')}
-              className="p-2 bg-slate-900 border border-slate-800 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-all cursor-pointer"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <div>
-              <h2 className="text-3xl font-extrabold tracking-tight text-slate-100">Edit Medication</h2>
-              <p className="text-slate-400 text-sm mt-1">Modify your dosage frequencies and details.</p>
-            </div>
-          </div>
-
+      <div className="max-w-2xl space-y-6">
+        <div className="pb-5 border-b border-[#EAEAEA]">
           <button
             type="button"
-            onClick={handleDelete}
-            className="p-2.5 rounded-xl border border-red-500/20 text-red-400 hover:bg-red-500/10 transition-all flex items-center gap-2 text-sm font-semibold cursor-pointer"
+            onClick={() => navigate(-1)}
+            className="inline-flex items-center gap-1.5 text-xs text-[#737373] hover:text-[#171717] mb-3 transition-colors cursor-pointer"
           >
-            <Trash2 className="w-4 h-4" />
-            <span className="hidden sm:inline">Delete Medication</span>
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back</span>
           </button>
+          <h1 className="text-xl font-semibold text-[#171717] tracking-tight">
+            Edit Medicine
+          </h1>
+          <p className="text-sm text-[#737373] mt-0.5">
+            Update medication details and dosing schedule
+          </p>
         </div>
 
         {error && (
-          <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-2.5">
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Input Form container */}
-        <form onSubmit={handleSubmit(onSubmit)} className="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Med Name */}
+        <form onSubmit={handleSubmit(onSubmit)} className="bg-white border border-[#EAEAEA] rounded-lg p-6 space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+              <label htmlFor="name" className="block text-xs font-medium text-[#171717] mb-1.5">
                 Medicine Name *
               </label>
-              <input
-                type="text"
-                placeholder="e.g. Lisinopril"
-                className={`w-full px-4 py-2.5 rounded-xl bg-slate-950 border ${errors.name ? 'border-red-500/50' : 'border-slate-800'} text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all`}
-                {...register('name')}
-              />
-              {errors.name && <span className="text-xs text-red-400 mt-1 block">{errors.name.message}</span>}
+              <input id="name" type="text" className={inputCls(!!errors.name)} {...register('name')} />
+              {errors.name && <p className="text-xs text-red-600 mt-1">{errors.name.message}</p>}
             </div>
 
-            {/* Generic Name */}
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+              <label htmlFor="generic_name" className="block text-xs font-medium text-[#171717] mb-1.5">
                 Generic Name
               </label>
-              <input
-                type="text"
-                placeholder="e.g. Zestril"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all"
-                {...register('generic_name')}
-              />
+              <input id="generic_name" type="text" className={inputCls(!!errors.generic_name)} {...register('generic_name')} />
             </div>
 
-            {/* Strength */}
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+              <label htmlFor="strength" className="block text-xs font-medium text-[#171717] mb-1.5">
                 Strength *
               </label>
-              <input
-                type="text"
-                placeholder="e.g. 10mg, 500mg, 10ml"
-                className={`w-full px-4 py-2.5 rounded-xl bg-slate-950 border ${errors.strength ? 'border-red-500/50' : 'border-slate-800'} text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all`}
-                {...register('strength')}
-              />
-              {errors.strength && <span className="text-xs text-red-400 mt-1 block">{errors.strength.message}</span>}
+              <input id="strength" type="text" className={inputCls(!!errors.strength)} {...register('strength')} />
+              {errors.strength && <p className="text-xs text-red-600 mt-1">{errors.strength.message}</p>}
             </div>
 
-            {/* Dosage */}
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+              <label htmlFor="dosage" className="block text-xs font-medium text-[#171717] mb-1.5">
                 Dosage *
               </label>
-              <input
-                type="text"
-                placeholder="e.g. 1 tablet, 2 puffs, 1 spoonful"
-                className={`w-full px-4 py-2.5 rounded-xl bg-slate-950 border ${errors.dosage ? 'border-red-500/50' : 'border-slate-800'} text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all`}
-                {...register('dosage')}
-              />
-              {errors.dosage && <span className="text-xs text-red-400 mt-1 block">{errors.dosage.message}</span>}
-            </div>
-
-          </div>
-
-          <hr className="border-slate-800/80" />
-
-          {/* Schedule slots */}
-          <div className="space-y-4">
-            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
-              Daily Schedule (Select all that apply)
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {/* Morning */}
-              <label className="flex items-center gap-3 p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-slate-700 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  className="w-4.5 h-4.5 rounded border-slate-800 text-teal-500 focus:ring-teal-500 focus:ring-offset-slate-950 bg-slate-900"
-                  {...register('morning')}
-                />
-                <span className="text-sm font-semibold text-slate-200">Morning Dose</span>
-              </label>
-
-              {/* Afternoon */}
-              <label className="flex items-center gap-3 p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-slate-700 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  className="w-4.5 h-4.5 rounded border-slate-800 text-teal-500 focus:ring-teal-500 focus:ring-offset-slate-950 bg-slate-900"
-                  {...register('afternoon')}
-                />
-                <span className="text-sm font-semibold text-slate-200">Afternoon Dose</span>
-              </label>
-
-              {/* Night */}
-              <label className="flex items-center gap-3 p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-slate-700 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  className="w-4.5 h-4.5 rounded border-slate-800 text-teal-500 focus:ring-teal-500 focus:ring-offset-slate-950 bg-slate-900"
-                  {...register('night')}
-                />
-                <span className="text-sm font-semibold text-slate-200">Night Dose</span>
-              </label>
+              <input id="dosage" type="text" className={inputCls(!!errors.dosage)} {...register('dosage')} />
+              {errors.dosage && <p className="text-xs text-red-600 mt-1">{errors.dosage.message}</p>}
             </div>
           </div>
 
-          <hr className="border-slate-800/80" />
+          <div className="pt-4 border-t border-[#EAEAEA] space-y-3">
+            <p className="text-xs font-medium text-[#171717]">Daily Schedule</p>
+            <div className="flex flex-wrap gap-4">
+              {(['morning', 'afternoon', 'night'] as const).map((slot) => (
+                <label key={slot} className="inline-flex items-center gap-2 text-sm text-[#171717] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4 rounded border-[#D4D4D4] text-[#0F766E] focus:ring-[#0F766E]"
+                    {...register(slot)}
+                  />
+                  <span className="capitalize">{slot}</span>
+                </label>
+              ))}
+            </div>
+          </div>
 
-          {/* Relationship to food */}
-          <div className="space-y-4">
-            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
-              Food Relationship
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Before Food */}
-              <label className="flex items-center gap-3 p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-slate-700 cursor-pointer select-none">
+          <div className="pt-4 border-t border-[#EAEAEA] space-y-3">
+            <p className="text-xs font-medium text-[#171717]">Food Timing</p>
+            <div className="flex flex-wrap gap-4">
+              <label className="inline-flex items-center gap-2 text-sm text-[#171717] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={beforeFood}
                   onChange={handleBeforeFoodChange}
-                  className="w-4.5 h-4.5 rounded border-slate-800 text-teal-500 focus:ring-teal-500 focus:ring-offset-slate-950 bg-slate-900"
+                  className="w-4 h-4 rounded border-[#D4D4D4] text-[#0F766E] focus:ring-[#0F766E]"
                 />
-                <span className="text-sm font-semibold text-slate-200">Take Before Food</span>
+                <span>Before food</span>
               </label>
-
-              {/* After Food */}
-              <label className="flex items-center gap-3 p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-slate-700 cursor-pointer select-none">
+              <label className="inline-flex items-center gap-2 text-sm text-[#171717] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={afterFood}
                   onChange={handleAfterFoodChange}
-                  className="w-4.5 h-4.5 rounded border-slate-800 text-teal-500 focus:ring-teal-500 focus:ring-offset-slate-950 bg-slate-900"
+                  className="w-4 h-4 rounded border-[#D4D4D4] text-[#0F766E] focus:ring-[#0F766E]"
                 />
-                <span className="text-sm font-semibold text-slate-200">Take After Food</span>
+                <span>After food</span>
               </label>
             </div>
-            {errors.after_food && (
-              <span className="text-xs text-red-400 mt-1 block">
-                {errors.after_food.message}
-              </span>
-            )}
+            {errors.after_food && <p className="text-xs text-red-600">{errors.after_food.message}</p>}
           </div>
 
-          <hr className="border-slate-800/80" />
-
-          {/* Active Date Ranges */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Start Date */}
+          <div className="pt-4 border-t border-[#EAEAEA] grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+              <label htmlFor="start_date" className="block text-xs font-medium text-[#171717] mb-1.5">
                 Start Date *
               </label>
-              <input
-                type="date"
-                className={`w-full px-4 py-2.5 rounded-xl bg-slate-950 border ${errors.start_date ? 'border-red-500/50' : 'border-slate-800'} text-slate-200 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all`}
-                {...register('start_date')}
-              />
-              {errors.start_date && <span className="text-xs text-red-400 mt-1 block">{errors.start_date.message}</span>}
+              <input id="start_date" type="date" className={inputCls(!!errors.start_date)} {...register('start_date')} />
+              {errors.start_date && <p className="text-xs text-red-600 mt-1">{errors.start_date.message}</p>}
             </div>
 
-            {/* End Date */}
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                End Date (Optional)
+              <label htmlFor="end_date" className="block text-xs font-medium text-[#171717] mb-1.5">
+                End Date
               </label>
-              <input
-                type="date"
-                className={`w-full px-4 py-2.5 rounded-xl bg-slate-950 border ${errors.end_date ? 'border-red-500/50' : 'border-slate-800'} text-slate-200 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all`}
-                {...register('end_date')}
-              />
-              {errors.end_date && <span className="text-xs text-red-400 mt-1 block">{errors.end_date.message}</span>}
+              <input id="end_date" type="date" className={inputCls(!!errors.end_date)} {...register('end_date')} />
+              {errors.end_date && <p className="text-xs text-red-600 mt-1">{errors.end_date.message}</p>}
             </div>
-
           </div>
 
-          {/* Notes */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-              Instructions or Notes
+          <div className="pt-4 border-t border-[#EAEAEA]">
+            <label htmlFor="notes" className="block text-xs font-medium text-[#171717] mb-1.5">
+              Notes
             </label>
-            <textarea
-              placeholder="e.g. Take with food, avoid grapefruit juice, etc."
-              rows={3}
-              className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all resize-none"
-              {...register('notes')}
-            ></textarea>
+            <textarea id="notes" rows={3} className={inputCls(!!errors.notes)} {...register('notes')} />
           </div>
 
-          {/* Form Actions row */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800/80">
+          <div className="pt-4 border-t border-[#EAEAEA] flex items-center justify-end gap-2.5">
             <button
               type="button"
-              onClick={() => navigate('/medicines')}
-              className="px-5 py-3 rounded-xl text-sm font-semibold border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition-all cursor-pointer"
+              onClick={() => navigate(`/medicines/${id}`)}
+              className="px-4 py-2 rounded-md border border-[#EAEAEA] bg-white hover:bg-[#F5F5F5] text-xs font-medium text-[#171717] transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="glow-btn inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-400 text-slate-950 font-bold shadow-lg shadow-teal-500/25 hover:shadow-teal-500/35 transition-all cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-md bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
             >
-              {saving ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin"></div>
-                  <span>Saving Updates...</span>
-                </>
-              ) : (
-                <>
-                  <Save className="w-4 h-4" />
-                  <span>Update Medication</span>
-                </>
-              )}
+              {saving ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
-
         </form>
       </div>
     </DashboardLayout>

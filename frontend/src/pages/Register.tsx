@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Heart, Lock, Mail, User as UserIcon, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 
 const registerSchema = z.object({
   username: z.string()
@@ -40,7 +40,7 @@ const Register: React.FC = () => {
     } catch (err: any) {
       console.error(err);
       setError(
-        err.response?.data?.detail || 
+        err.response?.data?.detail ||
         'Could not register account. That username or email might already be taken.'
       );
     } finally {
@@ -49,154 +49,135 @@ const Register: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      {/* Background ambient glowing spheres */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-teal-500/10 rounded-full blur-[100px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-[100px] pointer-events-none"></div>
-
-      <div className="w-full max-w-md relative z-10">
+    <div className="min-h-screen bg-[#F8F9FB] flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-sm">
         {/* Brand Header */}
-        <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center shadow-xl shadow-teal-500/25 mx-auto mb-4">
-            <Heart className="w-8 h-8 text-slate-950 stroke-[2.5]" />
+        <div className="mb-6">
+          <div className="flex items-center gap-2.5 mb-5">
+            <div className="w-7 h-7 rounded-md bg-[#0F766E] flex items-center justify-center">
+              <span className="text-white font-semibold text-xs">M</span>
+            </div>
+            <span className="font-semibold text-[15px] text-[#171717] tracking-tight">
+              MediAssist
+            </span>
           </div>
-          <h2 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-teal-400 to-emerald-300 bg-clip-text text-transparent">
-            Create Account
-          </h2>
-          <p className="text-sm text-slate-400 mt-2">
-            Sign up to start tracking and organizing your health routine
+          <h1 className="text-xl font-semibold text-[#171717] tracking-tight">
+            Create your account
+          </h1>
+          <p className="text-sm text-[#737373] mt-1">
+            Start tracking and organizing your health routine
           </p>
         </div>
 
         {/* Form Container */}
-        <div className="glass-panel rounded-3xl p-8 shadow-2xl">
+        <div className="bg-white border border-[#EAEAEA] rounded-lg p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           {error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2.5">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <div className="mb-4 p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {/* Username field */}
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+              <label htmlFor="username" className="block text-xs font-medium text-[#171717] mb-1.5">
                 Username
               </label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
-                  <UserIcon className="w-4 h-4" />
-                </span>
-                <input
-                  type="text"
-                  placeholder="johndoe"
-                  className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border ${errors.username ? 'border-red-500/50' : 'border-slate-800'} text-slate-200 placeholder-slate-500 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all`}
-                  {...register('username')}
-                />
-              </div>
+              <input
+                id="username"
+                type="text"
+                autoComplete="username"
+                placeholder="johndoe"
+                className={`w-full px-3 py-2 rounded-md bg-white border text-sm text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E] transition-colors ${
+                  errors.username ? 'border-red-400' : 'border-[#EAEAEA]'
+                }`}
+                {...register('username')}
+              />
               {errors.username && (
-                <span className="text-xs text-red-400 mt-1 block">
-                  {errors.username.message}
-                </span>
+                <p className="text-xs text-red-600 mt-1">{errors.username.message}</p>
               )}
             </div>
 
-            {/* Email field */}
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+              <label htmlFor="email" className="block text-xs font-medium text-[#171717] mb-1.5">
                 Email Address
               </label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
-                  <Mail className="w-4 h-4" />
-                </span>
-                <input
-                  type="email"
-                  placeholder="john@example.com"
-                  className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border ${errors.email ? 'border-red-500/50' : 'border-slate-800'} text-slate-200 placeholder-slate-500 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all`}
-                  {...register('email')}
-                />
-              </div>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="john@example.com"
+                className={`w-full px-3 py-2 rounded-md bg-white border text-sm text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E] transition-colors ${
+                  errors.email ? 'border-red-400' : 'border-[#EAEAEA]'
+                }`}
+                {...register('email')}
+              />
               {errors.email && (
-                <span className="text-xs text-red-400 mt-1 block">
-                  {errors.email.message}
-                </span>
+                <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>
               )}
             </div>
 
-            {/* Password field */}
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+              <label htmlFor="password" className="block text-xs font-medium text-[#171717] mb-1.5">
                 Password
               </label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
-                  <Lock className="w-4 h-4" />
-                </span>
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border ${errors.password ? 'border-red-500/50' : 'border-slate-800'} text-slate-200 placeholder-slate-500 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all`}
-                  {...register('password')}
-                />
-              </div>
+              <input
+                id="password"
+                type="password"
+                autoComplete="new-password"
+                placeholder="••••••••"
+                className={`w-full px-3 py-2 rounded-md bg-white border text-sm text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E] transition-colors ${
+                  errors.password ? 'border-red-400' : 'border-[#EAEAEA]'
+                }`}
+                {...register('password')}
+              />
               {errors.password && (
-                <span className="text-xs text-red-400 mt-1 block">
-                  {errors.password.message}
-                </span>
+                <p className="text-xs text-red-600 mt-1">{errors.password.message}</p>
               )}
             </div>
 
-            {/* Confirm Password field */}
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+              <label htmlFor="confirmPassword" className="block text-xs font-medium text-[#171717] mb-1.5">
                 Confirm Password
               </label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
-                  <Lock className="w-4 h-4" />
-                </span>
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border ${errors.confirmPassword ? 'border-red-500/50' : 'border-slate-800'} text-slate-200 placeholder-slate-500 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all`}
-                  {...register('confirmPassword')}
-                />
-              </div>
+              <input
+                id="confirmPassword"
+                type="password"
+                autoComplete="new-password"
+                placeholder="••••••••"
+                className={`w-full px-3 py-2 rounded-md bg-white border text-sm text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E] transition-colors ${
+                  errors.confirmPassword ? 'border-red-400' : 'border-[#EAEAEA]'
+                }`}
+                {...register('confirmPassword')}
+              />
               {errors.confirmPassword && (
-                <span className="text-xs text-red-400 mt-1 block">
-                  {errors.confirmPassword.message}
-                </span>
+                <p className="text-xs text-red-600 mt-1">{errors.confirmPassword.message}</p>
               )}
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full glow-btn bg-gradient-to-r from-teal-500 to-emerald-400 text-slate-950 font-bold py-3 px-4 rounded-xl shadow-lg shadow-teal-500/25 hover:shadow-teal-500/35 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2"
+              className="w-full bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium py-2 px-4 rounded-md transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {loading ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin"></div>
-                  <span>Creating Account...</span>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Creating account...</span>
                 </>
               ) : (
-                <span>Register</span>
+                <span>Create Account</span>
               )}
             </button>
           </form>
-
-          {/* Login Redirect */}
-          <div className="mt-6 pt-5 border-t border-slate-800/60 text-center">
-            <p className="text-sm text-slate-400">
-              Already have an account?{' '}
-              <Link to="/login" className="text-teal-400 hover:text-teal-300 font-semibold transition-all">
-                Sign In
-              </Link>
-            </p>
-          </div>
         </div>
+
+        <p className="text-center text-xs text-[#737373] mt-5">
+          Already have an account?{' '}
+          <Link to="/login" className="text-[#0F766E] hover:underline font-medium">
+            Sign in
+          </Link>
+        </p>
       </div>
     </div>
   );
