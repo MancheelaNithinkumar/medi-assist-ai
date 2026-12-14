@@ -172,19 +172,26 @@ const AIChat: React.FC = () => {
 
           try {
             const parsed = JSON.parse(dataStr);
-            if (parsed.token) {
+            if (parsed.event === 'token' && parsed.data) {
               setMessages((prev) =>
                 prev.map((m) =>
                   m.id === assistantMessageId
-                    ? { ...m, content: m.content + parsed.token }
+                    ? { ...m, content: m.content + parsed.data }
                     : m
                 )
               );
-            }
-            if (parsed.sources) {
+            } else if (parsed.event === 'context' && parsed.data) {
               setMessages((prev) =>
                 prev.map((m) =>
-                  m.id === assistantMessageId ? { ...m, sources: parsed.sources } : m
+                  m.id === assistantMessageId ? { ...m, sources: parsed.data } : m
+                )
+              );
+            } else if (parsed.event === 'error') {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantMessageId
+                    ? { ...m, content: `Error: ${parsed.data || 'Failed to generate response.'}` }
+                    : m
                 )
               );
             }

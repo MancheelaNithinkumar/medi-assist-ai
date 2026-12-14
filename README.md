@@ -223,16 +223,3 @@ python test_scheduler.py
 ```
 
 ---
-
-## 👥 Team & Contributors
-
-This project is built and maintained by:
-
-*   **Nithin Kumar** — *Team Lead*
-*   **KOMMANA VIJAYA LAKSHMI**
-*   **THOTA PARIPURNA VEERA SWETHA MAHA LAKSHM**
-*   **ANDHAVARAPU THANMAYI**
-*   **KANDIKONDA NARENDRA**
-*   **P.Gokul Surya**
-*   **G. Ganga Lakshm**
-*   **Harsha Vardhini**

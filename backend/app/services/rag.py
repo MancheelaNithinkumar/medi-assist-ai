@@ -12,6 +12,7 @@ class RAGService:
         self.db = None
         self.embeddings = None
         self.is_initialized = False
+        self._init_attempted = False
         self.index_registry_path = Path(ai_config.DATA_DIR) / "indexed_docs.json"
 
     def initialize_db(self):
@@ -20,6 +21,9 @@ class RAGService:
         """
         if self.is_initialized:
             return True
+        if self._init_attempted:
+            return False
+        self._init_attempted = True
             
         try:
             from langchain_community.embeddings import HuggingFaceEmbeddings
@@ -291,18 +295,36 @@ class RAGService:
         if cache_file.exists():
             try:
                 chunks = json.loads(cache_file.read_text(encoding="utf-8"))
-                query_words = set(query.lower().split())
-                
+                stopwords = {
+                    "what", "is", "are", "the", "for", "with", "how", "can", "take",
+                    "about", "this", "that", "and", "or", "of", "in", "to", "on",
+                    "it", "its", "my", "me", "you", "do", "does", "if", "while",
+                    "taking", "used", "common", "tell", "not", "included", "indexed",
+                    "documents", "explain", "purpose", "safe", "medication", "medicine"
+                }
+                tokens = re.findall(r'\b[a-z0-9]{2,}\b', query.lower())
+                query_words = {w for w in tokens if w not in stopwords}
+                if not query_words:
+                    query_words = set(tokens)
+
                 scored_chunks = []
                 for chunk in chunks:
                     content_lower = chunk["content"].lower()
-                    score = sum(1 for w in query_words if w in content_lower)
+                    med_lower = chunk.get("medicine_name", "").lower()
+                    heading_lower = chunk.get("heading", "").lower()
+                    score = 0.0
+                    for w in query_words:
+                        if w in content_lower:
+                            score += 1.0
+                        if w in med_lower:
+                            score += 2.0
+                        if w in heading_lower:
+                            score += 1.0
                     if score > 0:
                         scored_chunks.append((score, chunk))
-                
+
                 scored_chunks.sort(key=lambda x: x[0], reverse=True)
                 for score, chunk in scored_chunks[:limit]:
-                    # Filter out fallback chunks with zero keyword overlap
                     if float(score) < 1.0:
                         continue
                     context.append({
