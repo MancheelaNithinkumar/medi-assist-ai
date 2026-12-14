@@ -150,6 +150,12 @@ const Login: React.FC = () => {
               )}
             </button>
           </form>
+
+          <div className="mt-4 pt-4 border-t border-[#EAEAEA] text-xs text-[#737373] space-y-1">
+            <p className="font-medium text-[#171717]">Demo Credentials</p>
+            <p>Username: <span className="font-mono text-[#171717]">demo_user</span></p>
+            <p>Password: <span className="font-mono text-[#171717]">Password123!</span></p>
+          </div>
         </div>
 
         <p className="text-center text-xs text-[#737373] mt-5">
